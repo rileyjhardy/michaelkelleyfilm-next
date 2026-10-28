@@ -1,10 +1,9 @@
 import { createClient, type SanityClient } from '@sanity/client'
-import imageUrlBuilder from '@sanity/image-url'
-import type { SanityImageSource } from '@sanity/image-url/lib/types/types'
+import { createImageUrlBuilder, type ImageUrlBuilder, type SanityImageSource } from '@sanity/image-url'
 
 export class SanityService {
   private client: SanityClient
-  private builder: ReturnType<typeof imageUrlBuilder>
+  private builder: ImageUrlBuilder
 
   constructor() {
     this.client = createClient({
@@ -13,7 +12,7 @@ export class SanityService {
       apiVersion: '2024-09-18',
       useCdn: true,
     })
-    this.builder = imageUrlBuilder(this.client)
+    this.builder = createImageUrlBuilder(this.client)
   }
 
   urlFor(source: SanityImageSource) {
