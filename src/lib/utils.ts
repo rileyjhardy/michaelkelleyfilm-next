@@ -11,6 +11,12 @@ export function camelToKebab(str: string) {
     .toLowerCase();
 }
 
+export function withAutoplay(url: string) {
+  const autoplayUrl = new URL(url)
+  autoplayUrl.searchParams.set('autoplay', '1')
+  return autoplayUrl.toString()
+}
+
 export async function resolveComponent(type: string, sections: any) {
   try {
     const path = `./lib/sections/${type.charAt(0).toUpperCase() + type.slice(1)}.svelte`

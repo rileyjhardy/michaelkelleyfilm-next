@@ -4,6 +4,7 @@
   import { fadeInOnScroll } from '../actions/fadeInOnScroll'
   import { globalState } from '../state.svelte'
   import { fade } from 'svelte/transition';
+  import { withAutoplay } from '../utils'
 
   const { slug } = $props()
 
@@ -20,7 +21,7 @@
       <div class="col-12 col-lg-6 video">
         <iframe
         title={project.name}
-        src={`${project.url}?autoplay=1`}
+        src={withAutoplay(project.url)}
         height="100%"
         width="100%"
         frameBorder="0"
