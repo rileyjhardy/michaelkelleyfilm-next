@@ -15,7 +15,7 @@
 {#await section then section}
   <div class="section-contact" use:fadeInOnScroll>
     {#each section.contact.socialLinks as socialMedia}
-      <a href={socialMedia.url} target="_blank" rel="noopener noreferrer" aria-label={socialMedia.name}>
+      <a href={socialMedia.url} target="_blank" rel="noopener noreferrer" aria-label={socialMedia.platform}>
         <i class={socialMedia.icon}></i>
       </a>
     {/each}
