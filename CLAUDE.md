@@ -48,7 +48,7 @@ z-index layers: contact overlay 100, menu and hamburger 900, video overlays and 
 
 ## Sanity
 
-- Project `8fwxmm43`, dataset `production`, served from the public CDN. This app only reads, with no token. The `dev` dataset named in the Studio config doesn't exist.
+- Project `8fwxmm43`, dataset `production`, served from the public CDN. This app only reads, with no token. There is no `dev` dataset.
 - Schemas live in the Studio repo at `../studio-michaelkelleyfilm-cms` (`schemaTypes/`). Check field names there before using them. GROQ silently returns `null` for a misspelled field (for example, social links have `platform`, not `name`).
 - To inspect live content, query GROQ over HTTP:
   ```sh
