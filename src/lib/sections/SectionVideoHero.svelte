@@ -19,7 +19,7 @@
     return () => clearTimeout(fallback)
   })
 
-  let section = $state(client.getSectionVideoHero(_id))
+  let section = $derived(client.getSectionVideoHero(_id))
 
   function handlePlayButtonClick() {
     globalState.fullReelIsOpen = !globalState.fullReelIsOpen

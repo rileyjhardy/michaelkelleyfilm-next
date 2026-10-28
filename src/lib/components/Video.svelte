@@ -8,7 +8,7 @@
 
   const { slug } = $props()
 
-  let project = $state(client.getProject(slug))
+  let project = $derived(client.getProject(slug))
 
   function unmountVideo() {
     globalState.mountedVideo = ''

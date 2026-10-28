@@ -4,7 +4,7 @@
 
   const { _id } = $props()
 
-  const section = $state(client.getSectionContact(_id))
+  const section = $derived(client.getSectionContact(_id))
   let isOverlayVisible = $state(false);
 
   function toggleOverlay() {

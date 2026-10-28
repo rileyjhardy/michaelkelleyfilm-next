@@ -23,7 +23,7 @@ There's no test suite. For visual changes, look at the page in a browser at both
 
 1. `App.svelte` fetches the Sanity `page` doc with slug `/`. Its `sections` are references, resolved only to `{ _id, _type }`.
 2. Each `_type` maps by convention to `src/lib/sections/<PascalCaseType>.svelte` (`sectionVideoHero` → `SectionVideoHero.svelte`) through `import.meta.glob` and `resolveComponent` in `src/lib/utils.ts`. Each section is rendered inside `<section id="<kebab-case-type>">`.
-3. Each section component gets `_id` as a prop and fetches its own data with a `SanityService` method (`src/lib/sanity-client.ts`). It keeps the returned promise and renders it with `{#await}`.
+3. Each section component gets `_id` as a prop and fetches its own data with a `SanityService` method (`src/lib/sanity-client.ts`). It holds the returned promise in `$derived` (not `$state`, which only captures the first prop value) and renders it with `{#await}`.
 
 To add a section type:
 

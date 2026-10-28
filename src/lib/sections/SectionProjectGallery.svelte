@@ -4,7 +4,7 @@
   import { globalState } from '../state.svelte'
   const { _id, _type } = $props()
 
-  let section = $state(client.getSectionProjectGallery(_id))
+  let section = $derived(client.getSectionProjectGallery(_id))
 
   const mountVideo = (slug: string) => {
     globalState.mountedVideo = slug

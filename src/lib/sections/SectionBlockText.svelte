@@ -5,7 +5,7 @@
 
   const { _id, _type } = $props()
 
-  let section = $state(client.getSection(_id))
+  let section = $derived(client.getSection(_id))
 </script>
 {#await section then section}
   <div class="block-text" use:fadeInOnScroll>

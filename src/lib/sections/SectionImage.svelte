@@ -4,7 +4,7 @@
 
   const { _id, _type } = $props()
 
-  let section = $state(client.getSectionImage(_id))
+  let section = $derived(client.getSectionImage(_id))
 
 </script>
 
