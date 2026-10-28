@@ -1,6 +1,7 @@
 <script lang="ts">
   import client from '../sanity-client'
   import { globalState } from '../state.svelte'
+  import { withAutoplay } from '../utils'
 
   const config = $state(client.getGlobalConfig())
 
@@ -11,16 +12,18 @@
 
 {#await config then config}
   <div class="video-container" class:show={globalState.fullReelIsOpen}>
-    <iframe
-      class="mx-auto"
-      title='Full Reel'
-      src={config.vimeoReel}
-      width="896px"
-      height="504px"
-      frameBorder="0"
-      allow="autoplay; fullscreen; picture-in-picture"
-      allowFullScreen
-    ></iframe>
+    {#if globalState.fullReelIsOpen}
+      <iframe
+        class="mx-auto"
+        title='Full Reel'
+        src={withAutoplay(config.vimeoReel)}
+        width="896px"
+        height="504px"
+        frameBorder="0"
+        allow="autoplay; fullscreen; picture-in-picture"
+        allowFullScreen
+      ></iframe>
+    {/if}
     <button class="close-button" onclick={handleCloseButtonClick}>
       ×
     </button>
