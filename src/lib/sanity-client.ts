@@ -1,4 +1,4 @@
-import { createClient, type ClientConfig, type SanityClient } from '@sanity/client'
+import { createClient, type SanityClient } from '@sanity/client'
 import imageUrlBuilder from '@sanity/image-url'
 import type { SanityImageSource } from '@sanity/image-url/lib/types/types'
 
@@ -6,7 +6,7 @@ export class SanityService {
   private client: SanityClient
   private builder: ReturnType<typeof imageUrlBuilder>
 
-  constructor(config?: Partial<ClientConfig>) {
+  constructor() {
     this.client = createClient({
       projectId: '8fwxmm43',
       dataset: 'production',
