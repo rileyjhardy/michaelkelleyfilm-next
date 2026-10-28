@@ -1,15 +1,23 @@
 <script lang="ts">
   import client from '../sanity-client'
   import { globalState } from '../state.svelte'
+  import { onMount } from 'svelte'
 
   const { _id } = $props()
-  let isPlaying = $state(false)
+  let isRevealed = $state(false)
 
   function handleVideoPlay() {
     setTimeout(() => {
-      isPlaying = true
+      isRevealed = true
     }, 1000)
   }
+
+  onMount(() => {
+    const fallback = setTimeout(() => {
+      isRevealed = true
+    }, 4000)
+    return () => clearTimeout(fallback)
+  })
 
   let section = $state(client.getSectionVideoHero(_id))
 
@@ -31,7 +39,7 @@
   {#if section.foregroundImageUrl}
     <img src={section.foregroundImageUrl} alt='Michael Kelley Film'/>
   {:else}
-    <div class="video-hero-text" class:hide={globalState.menuIsOpen || !isPlaying}>
+    <div class="video-hero-text" class:hide={globalState.menuIsOpen || !isRevealed}>
       <h1>Michael<br>Kelley</h1>
       <h2>Director / Cinematographer</h2>
     </div>
@@ -41,7 +49,7 @@
       onkeypress={handlePlayButtonClick}
       role="button"
       tabindex="0"
-      class:hide={globalState.menuIsOpen || !isPlaying}
+      class:hide={globalState.menuIsOpen || !isRevealed}
     >
       <svg
         version="1.1"
