@@ -48,6 +48,7 @@
 
   .project-gallery-item {
     position: relative;
+    cursor: pointer;
 
     img {
       width: 100%;
@@ -56,7 +57,7 @@
       transition: all 0.5s ease;
     }
 
-    img:hover {
+    &:hover img {
       filter: blur(3px);
       opacity: 0.5;
     }
