@@ -4,7 +4,7 @@ Portfolio site for Michael Kelley, a director/cinematographer. A single-page Sve
 
 ## Stack
 
-- Svelte 5 (runes) + Vite 6 + TypeScript. **Not SvelteKit**: there's no router, no SSR, and no `+page` files. `src/main.ts` mounts `App.svelte` into `index.html`.
+- Svelte 5 (runes) + Vite 8 + TypeScript. **Not SvelteKit**: there's no router, no SSR, and no `+page` files. `src/main.ts` mounts `App.svelte` into `index.html`.
 - Write Svelte 5 syntax: `$props()`, `$state()`, `$derived()`, `onclick={...}`, snippets. Don't use `export let`, `on:click`, `<slot>`, or `svelte/store`.
 - Styling is plain CSS. Component `<style>` blocks use native CSS nesting. Global styles and the color tokens (`--background-color`, `--text-color`) live in `src/app.css`.
 - `index.html` loads Bootstrap 5 CSS, Font Awesome 5, and the Typekit font (`minion-pro`) from CDNs. Only Bootstrap's grid and utility classes are used (`row`, `col-*`, `d-flex`, …), never its JS. The `.container` in `App.svelte` is Bootstrap's, so it has breakpoint max-widths.
