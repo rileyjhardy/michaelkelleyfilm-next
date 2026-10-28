@@ -10,6 +10,7 @@ Portfolio site for Michael Kelley, a director/cinematographer. A single-page Sve
 - `index.html` loads Bootstrap 5 CSS, Font Awesome 5, and the Typekit font (`minion-pro`) from CDNs. Only Bootstrap's grid and utility classes are used (`row`, `col-*`, `d-flex`, …), never its JS. The `.container` in `App.svelte` is Bootstrap's, so it has breakpoint max-widths.
 - `@portabletext/svelte` is aliased in `package.json` to a Svelte 5 fork (`@eirikk/portabletext-2-svelte-5`).
 - Use npm (CI runs `npm ci`). Ignore any `deno.lock`.
+- Keep TypeScript on 6.x: svelte-check doesn't support TypeScript 7 yet (its peer range is `^5 || ^6`).
 
 ## Commands
 
