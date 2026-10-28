@@ -14,11 +14,8 @@
   <div class="video-container" class:show={globalState.fullReelIsOpen}>
     {#if globalState.fullReelIsOpen}
       <iframe
-        class="mx-auto"
         title='Full Reel'
         src={withAutoplay(config.vimeoReel)}
-        width="896px"
-        height="504px"
         frameBorder="0"
         allow="autoplay; fullscreen; picture-in-picture"
         allowFullScreen
@@ -50,5 +47,11 @@
 
   .video-container.show {
     transform: translateY(0);
+  }
+
+  iframe {
+    width: min(896px, 100%);
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
 </style>
