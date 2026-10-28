@@ -23,7 +23,11 @@
         use:fadeInOnScroll
       >
         <h3 class="project-gallery-item__title">{project.name}</h3>
-        <img src={client.urlFor(project.thumbnail).width(500).url()} alt={project.name} />
+        <img
+          src={client.urlFor(project.thumbnail).width(1200).auto('format').url()}
+          alt={project.name}
+          loading="lazy"
+        />
       </div>
     {/each}
   </div>

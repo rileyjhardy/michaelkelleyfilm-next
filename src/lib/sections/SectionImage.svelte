@@ -12,7 +12,12 @@
   <div
     class="row justify-content-center"
     use:fadeInOnScroll>
-    <img class="col-12 col-lg-6" src={client.urlFor(section.image).width(1200).url()} alt={section.title} />
+    <img
+      class="col-12 col-lg-6"
+      src={client.urlFor(section.image).width(1200).auto('format').url()}
+      alt={section.title}
+      loading="lazy"
+    />
   </div>
 
 {/await}
