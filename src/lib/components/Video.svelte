@@ -1,57 +1,99 @@
 <script lang="ts">
-  import client from '../sanity-client'
   import { PortableText } from '@portabletext/svelte'
-  import { fadeInOnScroll } from '../actions/fadeInOnScroll'
-  import { globalState } from '../state.svelte'
-  import { fade } from 'svelte/transition';
-  import { withAutoplay } from '../utils'
+  import client from '../sanity-client'
+  import { vimeoLinks } from '../utils'
 
-  const { slug } = $props()
+  let { slug }: { slug?: string } = $props()
+  const loadVideo = () => slug ? client.getProject(slug) : client.getGlobalConfig()
+  let video = $derived(loadVideo())
+  let copyStatus = $state('')
 
-  let project = $derived(client.getProject(slug))
-
-  function unmountVideo() {
-    globalState.mountedVideo = ''
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(location.href)
+      copyStatus = 'Link copied'
+    } catch {
+      copyStatus = 'Copy the address from your browser'
+    }
   }
 </script>
 
-{#await project then project}
-  <div transition:fade|global={{ duration: 200 }} class="container-fluid video-container d-flex vh-100 align-items-center">
-    <div class="row vw-100">
-      <div class="col-12 col-lg-6 video">
-        <iframe
-        title={project.name}
-        src={withAutoplay(project.url)}
-        height="100%"
-        width="100%"
-        frameBorder="0"
+{#await video}
+  <p role="status">Loading video…</p>
+{:then data}
+  {@const links = vimeoLinks(slug ? data?.url : data?.vimeoReel)}
+  {#if links}
+    <div class="player" class:project={slug}>
+      <iframe
+        title={slug ? data.name : 'Full Reel'}
+        src={links.player}
         allow="autoplay; fullscreen; picture-in-picture"
-        allowFullScreen
-        ></iframe>
-      </div>
-      <div class="col-12 col-lg-6 d-flex flex-column justify-content-center" use:fadeInOnScroll>
-        <PortableText value={project.description} />
+        allowfullscreen
+      ></iframe>
+      <div class="details">
+        {#if slug}
+          <h2>{data.name}</h2>
+          {#if data.description}
+            <PortableText value={data.description} />
+          {/if}
+        {/if}
+        <div class="actions">
+          <a href={links.watch} target="_blank" rel="noopener noreferrer">Watch on Vimeo ↗</a>
+          {#if slug}
+            <button onclick={copyLink} aria-live="polite">{copyStatus || 'Copy link'}</button>
+          {/if}
+        </div>
       </div>
     </div>
-    <button onclick={unmountVideo} class="close-button">
-      ×
-    </button>
-  </div>
+  {:else}
+    <p role="alert">This video is unavailable.</p>
+  {/if}
+{:catch}
+  <p role="alert">Video couldn’t load. <button onclick={() => video = loadVideo()}>Try again</button></p>
 {/await}
 
 <style>
-  .video {
-    height: 400px;
+  .player {
+    width: min(100%, 56rem);
   }
-
-  .video-container {
-    background-color: var(--background-color);
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 1000;
-    color: gray;
+  iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16/9;
+    max-height: calc(100dvh - 11rem);
+    min-height: 10rem;
+  }
+  .details {
+    color: #ccc;
+  }
+  h2 {
+    color: white;
+    font-size: 1.3rem;
+    margin: 1.5rem 0 1rem;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+  button {
+    background: none;
+    border: 1px solid #aaa;
+    color: white;
+    padding: .5rem 1rem;
+  }
+  @media (min-width: 992px) {
+    .project {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      align-items: center;
+      gap: 3rem;
+      width: min(100%, 90rem);
+      .actions { justify-content: start; }
+      h2 { margin-top: 0; }
+    }
   }
 </style>

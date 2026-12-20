@@ -11,10 +11,25 @@ export function camelToKebab(str: string) {
     .toLowerCase();
 }
 
-export function withAutoplay(url: string) {
-  const autoplayUrl = new URL(url)
-  autoplayUrl.searchParams.set('autoplay', '1')
-  return autoplayUrl.toString()
+export function vimeoLinks(value: string) {
+  if (!URL.canParse(value)) return null
+  const url = new URL(value)
+  const match = url.hostname === 'player.vimeo.com'
+    ? url.pathname.match(/^\/video\/(\d+)\/?$/)
+    : /^(www\.)?vimeo\.com$/.test(url.hostname)
+      ? url.pathname.match(/^\/(\d+)(?:\/([\w-]+))?\/?$/)
+      : null
+  if (!match) return null
+
+  const [, id, hash] = match
+  const player = new URL(`https://player.vimeo.com/video/${id}`)
+  player.search = url.search
+  if (hash) player.searchParams.set('h', hash)
+  player.searchParams.set('autoplay', '1')
+  const privacy = player.searchParams.get('h')
+  const watch = new URL(`https://vimeo.com/${id}`)
+  if (privacy) watch.pathname += '/' + encodeURIComponent(privacy)
+  return { player: player.href, watch: watch.href }
 }
 
 export async function resolveComponent(type: string, sections: any) {

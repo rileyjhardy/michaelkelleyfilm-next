@@ -65,3 +65,15 @@ a:hover {
 .unhidden {
   opacity: 1;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+button:focus-visible, a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}

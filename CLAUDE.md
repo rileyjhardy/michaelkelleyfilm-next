@@ -17,7 +17,7 @@ Portfolio site for Michael Kelley, a director/cinematographer. A single-page Sve
 - `npm run check`: svelte-check + tsc. Run it after every change.
 - `npm run build`: production build to `dist/`.
 
-There's no test suite. For visual changes, look at the page in a browser at both desktop and phone widths.
+- `npm test` runs the Vimeo URL tests with Node's built-in test runner. For visual changes, look at the page in a browser at both desktop and phone widths.
 
 ## How the page is assembled
 
@@ -36,13 +36,9 @@ The nav menu is a Sanity `menu` doc whose items reference section docs. Each lin
 
 ## Global state and overlays
 
-`src/lib/state.svelte.ts` exports one `$state` object:
+`globalState.overlay` in `src/lib/state.svelte.ts` holds `'menu'`, `'reel'`, `{ slug }` or `null`. `Overlay.svelte` uses a native modal dialog. `Video.svelte` renders both reel and project players. Contact actions appear inline.
 
-- `menuIsOpen`: the fullscreen nav (`Menu.svelte`), toggled by the hamburger.
-- `fullReelIsOpen`: the Vimeo reel overlay (`DropVideo.svelte`), opened by the hero play button.
-- `mountedVideo`: the slug of the project shown in the `Video.svelte` overlay, set by the project gallery. An empty string means closed.
-
-z-index layers: contact overlay 100, menu and hamburger 900, video overlays and close buttons 1000.
+The Contact menu entry in Sanity points to the portrait. `Menu.svelte` maps it to the contact section.
 
 `fadeInOnScroll` (`src/lib/actions/`) is a Svelte action used on most section content. It toggles the `.hidden`/`.unhidden` classes from `app.css`.
 
@@ -56,9 +52,10 @@ z-index layers: contact overlay 100, menu and hamburger 900, video overlays and 
     --data-urlencode 'query=*[_type == "project"]{name, url, "slug": slug.current}'
   ```
 - Build image URLs with `client.urlFor(image).width(…).auto('format').url()`. Never use raw asset URLs; the originals can be several MB.
-- Project and reel URLs are Vimeo player URLs that may already contain a query string. Use `withAutoplay()` from `utils.ts` rather than appending `?autoplay=1`.
+- Pass Vimeo share and player URLs through `vimeoLinks()` in `utils.ts` to preserve privacy parameters and build the player and watch links.
+- The mobile preview and poster in `public/hero-*` match the Sanity filename in `SectionVideoHero.svelte`. After replacing the source video, regenerate both files and update that filename. Until then the site falls back to the new Sanity URL.
 - Michael edits copy, projects, and ordering in the Studio. Prefer content changes there over hardcoding them here.
 
 ## Deployment
 
-Every push to `main` deploys to GitHub Pages (michaelkelleyfilm.com) through `.github/workflows/deploy.yml`. It's static hosting with no SPA fallback, so any path other than `/` gets GitHub's 404 page. As a result, the `onMount` in `App.svelte` that opens a project from `window.location.pathname` only works on the dev server.
+Every push to `main` deploys to GitHub Pages (michaelkelleyfilm.com) through `.github/workflows/deploy.yml`. Use `/?project=slug` for project links because the host has no SPA fallback.
