@@ -46,7 +46,9 @@ export class SanityService {
   }
 
   async getSectionImage(id: string) {
-    return this.client.fetch(`*[_id == $id][0]`, { id })
+    return this.client.fetch(`*[_id == $id][0] {
+      ..., "dimensions": image.asset->metadata.dimensions
+    }`, { id })
   }
 
   async getSectionContact(id: string) {

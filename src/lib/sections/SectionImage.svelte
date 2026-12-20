@@ -16,6 +16,8 @@
       class="col-12 col-lg-6"
       src={client.urlFor(section.image).width(1200).auto('format').url()}
       alt={section.title}
+      width={section.dimensions?.width}
+      height={section.dimensions?.height}
       loading="lazy"
     />
   </div>
@@ -24,6 +26,7 @@
 
 <style>
   img {
+    height: auto;
     transition: opacity 0.5s ease-in-out;
   }
 </style>

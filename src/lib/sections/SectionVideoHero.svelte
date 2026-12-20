@@ -1,155 +1,124 @@
 <script lang="ts">
+  import { prefersReducedMotion } from 'svelte/motion'
   import client from '../sanity-client'
   import { globalState } from '../state.svelte'
-  import { onMount } from 'svelte'
 
   const { _id } = $props()
-  let isRevealed = $state(false)
+  const section = $derived(client.getSectionVideoHero(_id))
 
-  function handleVideoPlay() {
-    setTimeout(() => {
-      isRevealed = true
-    }, 1000)
-  }
+  // Only use local derivatives while Sanity still serves the matching original.
+  const source = 'aec9e9649aba21bb8af6b45121162a3a539b9536.mp4'
+  let paused = $state(false)
+  let video = $state<HTMLVideoElement>()
 
-  onMount(() => {
-    const fallback = setTimeout(() => {
-      isRevealed = true
-    }, 4000)
-    return () => clearTimeout(fallback)
+  $effect(() => {
+    if (!video) return
+    if (paused || globalState.overlay) video.pause()
+    else video.play().catch(() => {
+      if (!globalState.overlay) paused = true
+    })
   })
-
-  let section = $derived(client.getSectionVideoHero(_id))
-
-  function handlePlayButtonClick() {
-    globalState.fullReelIsOpen = !globalState.fullReelIsOpen
-  }
 </script>
 
-{#await section then section}
-  <video
-    autoplay
-    loop
-    muted
-    playsinline
-    src={section.videoUrl}
-    onplaying={handleVideoPlay}
-  >
-  </video>
-  {#if section.foregroundImageUrl}
-    <img src={section.foregroundImageUrl} alt='Michael Kelley Film'/>
-  {:else}
-    <div class="video-hero-text" class:hide={globalState.menuIsOpen || !isRevealed}>
-      <h1>Michael<br>Kelley</h1>
-      <h2>Director / Cinematographer</h2>
-    </div>
-
-    <div class="play-button"
-      onclick={handlePlayButtonClick}
-      onkeypress={handlePlayButtonClick}
-      role="button"
-      tabindex="0"
-      class:hide={globalState.menuIsOpen || !isRevealed}
-    >
-      <svg
-        version="1.1"
-        id="Layer_1"
-        width="40"
-        height="68.40690978886755"
-        xmlns="http://www.w3.org/2000/svg"
-        x="0px"
-        y="0px"
-        viewBox="0 0 52 60"
+{#await section then data}
+  {@const hasPreview = data.videoUrl?.endsWith(source)}
+  <div class="hero">
+    {#if prefersReducedMotion.current}
+      {#if hasPreview}
+        <img class="background" src="/hero-poster.jpg" alt="" />
+      {/if}
+    {:else}
+      <video
+        class="background"
+        bind:this={video}
+        poster={hasPreview ? '/hero-poster.jpg' : undefined}
+        loop muted playsinline
       >
-        <path
-          fill="white"
-          d="M0,0v60l52-30L0,0z M3,5.2L46,30L3,54.8V5.2z"
-        ></path>
-        <path
-          fill="white"
-          class="play-button-effect"
-          d="M0,0v60l52-30L0,0z"
-        ></path>
+        {#if hasPreview}
+          <source media="(max-width: 960px), (pointer: coarse)" src="/hero-mobile.mp4" type="video/mp4" />
+        {/if}
+        <source src={data.videoUrl} />
+      </video>
+      <button class="pause" onclick={() => paused = !paused}
+        aria-label={paused ? 'Play background video' : 'Pause background video'}>
+        {paused ? '▶' : 'Ⅱ'}
+      </button>
+    {/if}
+    {#if data.foregroundImageUrl}
+      <img class="logo" src={data.foregroundImageUrl} alt="Michael Kelley Film" />
+    {:else}
+      <div>
+        <h1>Michael<br>Kelley</h1>
+        <h2>Director / Cinematographer</h2>
+      </div>
+    {/if}
+    <button class="play-button" aria-label="Play reel" onclick={() => globalState.overlay = 'reel'}>
+      <svg width="40" viewBox="0 0 52 60" aria-hidden="true">
+        <path d="M2 3v54l48-27z" stroke="white" stroke-width="3" />
       </svg>
-    </div>
-  {/if}
+    </button>
+  </div>
 {/await}
 
 <style>
-  video {
+  .hero {
     position: relative;
     left: 50%;
     transform: translateX(-50%);
-    height: 100vh;
-    min-height: 100vh;
-    min-width: 100vw;
-  }
-
-  img {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 500px;
-    height: auto;
-  }
-
-  .video-hero-text {
-    position: absolute;
-    left: 50%;
-    top: 40%;
-    transition: all 0.7s ease;
-    transform: translate(-50%, -50%);
+    width: 100vw;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(.75rem, 5svh, 3rem);
+    padding: 4rem 1rem;
     text-align: center;
-    color: white;
-
-    h1 {
-      font-size: 7rem;
-      text-transform: uppercase;
-      line-height: 1;
-
-      @media (max-width: 768px) {
-        font-size: 4rem;
-      }
-    }
-
-    h2 {
-      font-size: 2rem;
-      font-style: italic;
-      line-height: 1;
-      font-size: 1.5rem;
-    }
+    text-shadow: 0 2px 12px #0008;
   }
 
-  .video-hero-text.hide {
-    opacity: 0;
-    transform: translate(-50%, -40%);
-  }
-
-  .play-button {
+  .background {
     position: absolute;
-    left: 50%;
-    bottom: 30%;
-    transform: translate(-50%, -20%);
-    cursor: pointer;
-    font-size: 50px;
-    opacity: 1;
-    transition: all 0.7s ease;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+    opacity: .8;
   }
 
-  .play-button.hide {
-    opacity: 0;
-    transform: translate(-50%, 0%);
+  .logo { width: min(500px, 90%); }
+
+  h1 {
+    font-size: min(16vw, 15svh, 7rem);
+    line-height: 1;
+    text-transform: uppercase;
   }
 
-  .play-button-effect {
-    stroke-width: 3px;
-    opacity: 0;
-    transition: opacity 0.2s ease;
+  h2 {
+    font-style: italic;
+    font-size: clamp(1.1rem, 5.5vw, 1.5rem);
+    margin: 0;
   }
 
-  .play-button-effect:hover {
-    transform-origin: 0 0;
-    opacity: 1;
+  button {
+    background: none;
+    border: none;
+    color: white;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .play-button {
+    fill: transparent;
+    filter: drop-shadow(0 1px 4px #0007);
+    &:hover, &:focus-visible { fill: white; }
+  }
+  .pause {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 1rem;
+    background: #0006;
+    border-radius: 50%;
+    font-family: sans-serif;
   }
 </style>
